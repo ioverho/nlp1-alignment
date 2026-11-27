@@ -2,6 +2,9 @@ services:
   slidev:
     container_name: nlp1-alignment-slidev
     image: slidev
+    build: .
+    stdin_open: true
+    tty: true 
     volumes:
       - ./files:/slidev
       - ./export:/export

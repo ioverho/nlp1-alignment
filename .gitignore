@@ -195,3 +195,4 @@ cython_debug/
 
 /code/.venv/
 *.bkp
+/.claude/

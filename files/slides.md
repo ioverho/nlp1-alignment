@@ -114,8 +114,8 @@ align: l-lt-lt
   - GPT-3 showed 100x increase in parameters and 10x increase in training data results in emergent abilities
   <br><small>(relative to GPT-2)</small>
 
-- 2025: models are trained with much more compute
-  - About 23 years of Snellius compute
+- Now: models are trained with much more compute
+  - Decades/centuries of Snellius compute
 
 :: right ::
 
@@ -838,9 +838,7 @@ $$
 
 For *any reward function*, assuming *offline* policy learning, the **optimal policy** is known to be<sup>[1]</sup>:
 
-$$\begin{align*}
-\pi^{*}(y|x)&=\frac{1}{Z(x)}p(y|x;\theta^{\text{ref}})\exp\left\{\frac{1}{\beta}\mathtt{rm}(y|x;\phi)\right\}
-\end{align*}$$
+$$\begin{align*}\pi^{*}(y|x)&=\frac{1}{Z(x)}p(y|x;\theta^{\text{ref}})\exp\left\{\frac{1}{\beta}\mathtt{rm}(y|x;\phi)\right\}\\ \end{align*}$$
 
 where $Z(x)$ is an intractable normalizing function
 
@@ -873,8 +871,8 @@ For the **optimal policy** model, the natural reward model is:
 
 $${1|2}
 \begin{align*}
-\red{\pi^{*}(y|x)}&=\green{\frac{1}{Z(x)}}\blue{p(y|x;\theta^{\text{ref}})}\exp\left\{\orange{\frac{1}{\beta}}\purple{\mathtt{rm}(y|x;\phi)}\right\} \\
-\purple{\mathtt{rm}(y|x;\phi)}&=\orange{\beta}\log\frac{\red{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\orange{\beta}\log\green{Z(x)}
+\purple{\pi^{*}(y|x)}&=\green{\frac{1}{Z(x)}}\blue{p(y|x;\theta^{\text{ref}})}\exp\left\{\frac{1}{\beta}\orange{\mathtt{rm}(y|x;\phi)}\right\} \\
+\orange{\mathtt{rm}(y|x;\phi)}&=\beta\log\frac{\purple{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\beta\log\green{Z(x)}
 \end{align*}
 $$
 
@@ -890,14 +888,14 @@ layout: default
 For the **optimal policy** model, the natural reward model is:
 
 
-$$\purple{\mathtt{rm}(y|x;\phi)}=\orange{\beta}\log\frac{\red{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\orange{\beta}\log\green{Z(x)}$$
+$$\orange{\mathtt{rm}(y|x;\phi)}=\beta\log\frac{\purple{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\beta\log\green{Z(x)}$$
 
 <v-click at="1">
 
 We use Bradley-Terry model to connect rewards to ranks:
 
 $$
-p(\green{y^{+}}\succ \red{y^{-}})=\sigma(\purple{\mathtt{rm}(\green{y^{+}}|x;\phi)}-\purple{\mathtt{rm}(\red{y^{-}}|x;\phi)})
+p(\green{y^{+}}\succ \red{y^{-}})=\sigma(\orange{\mathtt{rm}(\green{y^{+}}|x;\phi)}-\orange{\mathtt{rm}(\red{y^{-}}|x;\phi)})
 $$
 
 </v-click>
@@ -906,7 +904,7 @@ $$
 
 Plugging in the natural reward model:
 $$
-p(\green{y^{+}}\succ \red{y^{-}})=\sigma\left(\orange{\beta}\log\frac{\red{\pi^{*}(\green{y^{+}}|x)}}{\blue{p(\green{y^{+}}|x;\theta^{\text{ref}})}}-\orange{\beta}\log\frac{\red{\pi^{*}(\red{y^{-}}|x)}}{\blue{p(\red{y^{-}}|x;\theta^{\text{ref}})}}\right)
+p(\green{y^{+}}\succ \red{y^{-}})=\sigma\left(\beta\log\frac{\purple{\pi^{*}(\green{y^{+}}|x)}}{\blue{p(\green{y^{+}}|x;\theta^{\text{ref}})}}-\beta\log\frac{\purple{\pi^{*}(\red{y^{-}}|x)}}{\blue{p(\red{y^{-}}|x;\theta^{\text{ref}})}}\right)
 $$
 
 </v-click>
@@ -920,15 +918,15 @@ layout: default
 
 <br>
 
-Since we don't have $\pi^{*}(y|x)$, use $\pi(y|x;\theta)$ as proxy:
+Since we don't have $\purple{\pi^{*}(y|x)}$, use $\purple{\pi(y|x;\theta)}$ as proxy:
 
-$$p(\green{y^{+}}\succ \red{y^{-}}|\theta)=\sigma\left(\beta\log\frac{\pi(\green{y^{+}}|x;\theta)}{p(\green{y^{+}}|x;\theta^{\text{ref}})}-\beta\log\frac{\pi(\red{y^{-}}|x;\theta)}{p(\red{y^{-}}|x;\theta^{\text{ref}})}\right)$$
+$$p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta})=\sigma\left(\beta\log\frac{\purple{\pi(\green{y^{+}}|x;\theta)}}{p(\green{y^{+}}|x;\theta^{\text{ref}})}-\beta\log\frac{\purple{\pi(\red{y^{-}}|x;\theta)}}{p(\red{y^{-}}|x;\theta^{\text{ref}})}\right)$$
 
 <v-click at="1">
 
 This is a differentiable objective!
 
-$$\nabla_{\theta} \log p(\green{y^{+}}\succ \red{y^{-}}|\theta) =\beta \underbrace{p(\green{y^{+}}\succ \red{y^{-}}|\theta)}_{(1)}\cdot[\underbrace{\nabla_{\theta}\log \pi(\green{y^{+}}|x;\theta)}_{(2)}-\underbrace{\nabla_{\theta}\log \pi(\red{y^{-}}|x;\theta)}_{(3)}]$$
+$$\nabla_{\purple{\theta}} \log p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta}) =\beta \underbrace{p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\purple{\theta}}\log \purple{\pi(\green{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\purple{\theta}}\log \purple{\pi(\red{y^{-}}|x;\theta)}}_{(3)}]$$
 
 </v-click>
 
@@ -954,7 +952,9 @@ layout: two-cols-title
 # DPO is essentially just fine-tuning
 #### <span class="bg-teal-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">DPO</span>
 
-$$p(\green{y^{+}}\succ \red{y^{-}}|\theta)=\sigma\left(\beta\log\frac{\pi(\green{y^{+}}|x;\theta)}{p(\green{y^{+}}|x;\theta^{\text{ref}})}-\beta\log\frac{\pi(\red{y^{-}}|x;\theta)}{p(\red{y^{-}}|x;\theta^{\text{ref}})}\right)$$
+$$p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta})=\sigma\left(\beta\log\frac{\purple{\pi(\green{y^{+}}|x;\theta)}}{p(\green{y^{+}}|x;\theta^{\text{ref}})}-\beta\log\frac{\purple{\pi(\red{y^{-}}|x;\theta)}}{p(\red{y^{-}}|x;\theta^{\text{ref}})}\right)$$
+
+$$\nabla_{\purple{\theta}} \log p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta}) =\beta \underbrace{p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\purple{\theta}}\log \purple{\pi(\green{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\purple{\theta}}\log \purple{\pi(\red{y^{-}}|x;\theta)}}_{(3)}]$$
 
 :: left ::
 
@@ -1558,10 +1558,10 @@ For the **optimal policy** model, the natural reward model is:
 
 $$
 \begin{align*}
-\red{\pi^{*}(y|x)}&=\green{\frac{1}{Z(x)}}\blue{p(y|x;\theta^{\text{ref}})}\exp\left\{\orange{\frac{1}{\beta}}\purple{\mathtt{rm}(y|x;\phi)}\right\} \\
-\exp\left\{-\orange{\frac{1}{\beta}}\purple{\mathtt{rm}(y|x;\phi)}\right\}&=\green{\frac{1}{Z(x)}}\frac{\blue{p(y|x;\theta^{\text{ref}})}}{\red{\pi^{*}(y|x)}} \\
--\orange{\frac{1}{\beta}}\purple{\mathtt{rm}(y|x;\phi)}&=-\log\green{Z(x)}+\log\frac{\blue{p(y|x;\theta^{\text{ref}})}}{\red{\pi^{*}(y|x)}} \\
-\purple{\mathtt{rm}(y|x;\phi)}&=\orange{\beta}\log\frac{\red{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\orange{\beta}\log\green{Z(x)}
+\purple{\pi^{*}(y|x)}&=\green{\frac{1}{Z(x)}}\blue{p(y|x;\theta^{\text{ref}})}\exp\left\{\orange{\frac{1}{\beta}}\orange{\mathtt{rm}(y|x;\phi)}\right\} \\
+\exp\left\{-\orange{\frac{1}{\beta}}\orange{\mathtt{rm}(y|x;\phi)}\right\}&=\green{\frac{1}{Z(x)}}\frac{\blue{p(y|x;\theta^{\text{ref}})}}{\purple{\pi^{*}(y|x)}} \\
+-\orange{\frac{1}{\beta}}\orange{\mathtt{rm}(y|x;\phi)}&=-\log\green{Z(x)}+\log\frac{\blue{p(y|x;\theta^{\text{ref}})}}{\purple{\pi^{*}(y|x)}} \\
+\orange{\mathtt{rm}(y|x;\phi)}&=\beta\log\frac{\purple{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\beta\log\green{Z(x)}
 \end{align*}
 $$
 
@@ -1576,12 +1576,12 @@ layout: default
 
 For the **optimal policy** model, the natural reward model is:
 
-$$\purple{\mathtt{rm}(y|x;\phi)}=\orange{\beta}\log\frac{\red{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\orange{\beta}\log\green{Z(x)}$$
+$$\orange{\mathtt{rm}(y|x;\phi)}=\beta\log\frac{\purple{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\beta\log\green{Z(x)}$$
 
 We use Bradley-Terry model to connect rewards to ranks:
 
 $$
-p(\green{y^{+}}\succ \red{y^{-}})=\sigma(\purple{\mathtt{rm}(\green{y^{+}}|x;\phi)}-\purple{\mathtt{rm}(\red{y^{-}}|x;\phi)})
+p(\green{y^{+}}\succ \red{y^{-}})=\sigma(\orange{\mathtt{rm}(\green{y^{+}}|x;\phi)}-\orange{\mathtt{rm}(\red{y^{-}}|x;\phi)})
 $$
 
 Plugging in the natural reward model:

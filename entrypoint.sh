@@ -8,11 +8,8 @@ fi
 
 echo "Running NPM install..."
 
-npm install @slidev/cli@v52.1.0 @slidev/theme-default
+npm install @slidev/cli@v53.2.0
 npm install slidev-theme-neversink
-
-npm install -D playwright-chromium
-npx playwright install
 
 if [ -f /slidev/slides.md ]; then
     echo "Start slidev..."
@@ -28,4 +25,4 @@ if [ "$NPM_MIRROR" != "" ]; then
     npm config delete registry
 fi
 
-npx slidev --remote
+exec npx slidev --bind 0.0.0.0 --remote
