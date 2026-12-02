@@ -19,7 +19,7 @@ colorSchema: white
 aspectRatio: "16/9"
 favicon: "https://cdn.jsdelivr.net/gh/slidevjs/slidev/assets/favicon.png"
 
-# Default slide settigns
+# Default slide settings
 defaults:
   hideInToc: true
 
@@ -30,7 +30,7 @@ hideInToc: true
 
 # Aligning Large Language Models to Human Preference
 
-[Ivo Verhoeven](mailto:i.o.verhoeven@uva.nl) | [Natural Language Processing 1](https://cl-illc.github.io/nlp1-2025/)
+[Ivo Verhoeven](mailto:i.o.verhoeven@uva.nl) | [Natural Language Processing 1](https://cl-illc.github.io/nlp1-2026/)
 
 <figure style="display: flex; justify-content: center;">
   <img src="./figures/joost_swarte_1.jpg" style="position: relative;overflow: hidden;width: 100%;">
@@ -266,7 +266,7 @@ layout: default
 #### <span class="bg-rose-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Alignment</span>
 
 Instead of language models,
-  $$p(x_{t}|x_{<t;\theta})$$
+  $$p(x_{t}|x_{<t};\theta)$$
 we focus on dialogue models:
   $$p(y_{t}|x, y_{<t};\theta)$$
 Here $y_{t}$ is not the completion, but the response to prompt $x$
@@ -321,7 +321,7 @@ color: white
 
 :: left ::
 
-Response 'goodness' is **non-stationary** and **context-dependent**
+Response quality is **non-stationary** and **context-dependent**
   - Different cultures react differently to the same language
 
 Differences are subtle, but make all the difference
@@ -427,7 +427,7 @@ align: l-lt-lt
   </tr>
   <tr style="border: none;">
     <td colspan="2" style="border: none; text-align: right;">
-    - Yann Le Cun (2016). NeurIPS Conference 2016
+    - Yann LeCun (2016). NeurIPS Conference 2016
   </td>
   </tr>
 </table>
@@ -517,7 +517,7 @@ title: Supervised Finetuning
 # Step 0: Supervised Finetuning
 #### <span class="bg-emerald-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">RLHF</span>
 
-Fine tune using standard autoregressive objective
+Finetune using standard autoregressive objective
 $$\underset{\theta}{\argmax}~~\log p(y_{t}|x, y_{<t};\theta),~~x,y\sim \mathcal{D}^{\text{SFT}}$$
 
 <br>
@@ -581,7 +581,7 @@ Much, much easier to rank responses using pairwise comparisons, and infer reward
 
 <v-click at="1">
 
-Dataset is now consists of prompts and an **ordering** over sampled responses:
+Dataset is an **ordering** over sampled responses:
   $$(x, [y_{1}, y_{2}, \ldots])\sim\mathcal{D}_{\text{HF}}$$
 
 </v-click>
@@ -607,7 +607,7 @@ layout: default
 # Step 2: Reward Model Training
 #### <span class="bg-emerald-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">RLHF</span>
 
-Dataset is now consists of prompts and an **ordering** over responses:
+Dataset is an **ordering** over sampled responses:
   $$\mathbf{y}=[\ldots, y_{i}, y_{j}, \ldots],~~y_{i}\succ y_{j},~~i<j$$
 
 <v-click at="1">
@@ -619,7 +619,7 @@ We want to train a reward model, $\mathtt{rm}:\mathcal{Y}\rightarrow \mathbb{R}$
 
 <v-click at="2">
 
-Use [Bradley-Terry](en.wikipedia.org/wiki/Bradley–Terry_model) model to convert rewards into probabilities:
+Use [Bradley-Terry](https://en.wikipedia.org/wiki/Bradley–Terry_model) model to convert rewards into probabilities:
 $$
 \begin{align*}
 p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|x;\phi)&=\sigma(\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)-\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi)) \\
@@ -718,7 +718,7 @@ layout: default
 
 How do we take gradient through sampling?
 
-$$\theta_{t+1}=\theta_{t}-\eta\nabla_{\theta_{t}}\left[\mathtt{rm}(y|x;\phi)-\beta D_{KL}(\pi(y|x;\theta_{t});p(y|x;\theta^{\text{(ref)}}_{0})),~~y\sim\pi(y|x;\theta_{t})\right]$$
+$$\theta_{t+1}=\theta_{t}+\eta\nabla_{\theta_{t}}\left[\mathtt{rm}(y|x;\phi)-\beta D_{KL}(\pi(y|x;\theta_{t});p(y|x;\theta^{\text{(ref)}}_{0})),~~y\sim\pi(y|x;\theta_{t})\right]$$
 
 <br>
 
@@ -813,7 +813,8 @@ layout: two-cols-title
 
 <div class="ns-c-cite">
 
-Ziegler et al. (2019). Fine-tuning language models from human preferences. arXiv:1909.08593.
+Ouyang et al. (2019). Training language models to follow instructions
+with human feedback. arXiv:2203.02155.
 
 </div>
 
@@ -975,7 +976,7 @@ $$p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta
 
 This is a differentiable objective!
 
-$$\nabla_{\textcolor{Blue}{\theta}} \log p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta}) =\beta \underbrace{p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Green}{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Red}{y^{-}}|x;\theta)}}_{(3)}]$$
+$$\nabla_{\textcolor{Blue}{\theta}} \log p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta}) =\beta \underbrace{p(\textcolor{Red}{y^{-}}\succ \textcolor{Green}{y^{+}}|\textcolor{Blue}{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Green}{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Red}{y^{-}}|x;\theta)}}_{(3)}]$$
 
 </v-click>
 
@@ -984,7 +985,7 @@ $$\nabla_{\textcolor{Blue}{\theta}} \log p(\textcolor{Green}{y^{+}}\succ \textco
 <div class="ns-c-tight">
 
 Achieves three things:
-1. Weights examples by certainty of reward model that $\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}$
+1. Weights examples by margin of error of reward model: $p(\textcolor{Red}{y^{-}}\succ \textcolor{Green}{y^{+}}|\textcolor{Blue}{\theta})$
 2. Increase likelihood of chosen samples
 3. Decrease likelihood of rejected samples
 
@@ -1003,14 +1004,14 @@ layout: two-cols-title
 
 $$p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta})=\sigma\left(\beta\log\frac{\textcolor{Blue}{\pi(\textcolor{Green}{y^{+}}|x;\theta)}}{\textcolor{DarkOrange}{p(\textcolor{Green}{y^{+}}|x;\theta^{\text{ref}})}}-\beta\log\frac{\textcolor{Blue}{\pi(\textcolor{Red}{y^{-}}|x;\theta)}}{\textcolor{DarkOrange}{p(\textcolor{Red}{y^{-}}|x;\theta^{\text{ref}})}}\right)$$
 
-$$\nabla_{\textcolor{Blue}{\theta}} \log p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta}) =\beta \underbrace{p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Green}{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Red}{y^{-}}|x;\theta)}}_{(3)}]$$
+$$\nabla_{\textcolor{Blue}{\theta}} \log p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta}) =\beta \underbrace{p(\textcolor{Red}{y^{-}}\succ \textcolor{Green}{y^{+}}|\textcolor{Blue}{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Green}{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Red}{y^{-}}|x;\theta)}}_{(3)}]$$
 
 :: left ::
 
 <div class="ns-c-tight">
 
 Achieves three things*:
-1. Weights examples by certainty of reward model that $\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}$
+1. Weights examples by margin of error of reward model: $p(\textcolor{Red}{y^{-}}\succ \textcolor{Green}{y^{+}}|\textcolor{Blue}{\theta})$
 2. Increase likelihood of chosen samples
 3. Decrease likelihood of rejected samples
 
@@ -1141,10 +1142,10 @@ Industry sized open-weights models with strong down-stream performance
 
 - <div style="display: flex;"><b>November 2022</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">ChatGPT</div>
 - <div style="display: flex;"><b>February 2023</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama</div>
-- <div style="display: flex;"><b>April 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama2</div>
-- <div style="display: flex;"><b>July 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama3</div>
-- <div style="display: flex;"><b>September 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama3.1</div>
-- <div style="display: flex;"><b>December 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama3.2</div>
+- <div style="display: flex;"><b>July 2023</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama2</div>
+- <div style="display: flex;"><b>April 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama3</div>
+- <div style="display: flex;"><b>July 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama3.1</div>
+- <div style="display: flex;"><b>September 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama3.2</div>
 - <div style="display: flex;"><b>December 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama3.3</div>
 - <div style="display: flex;"><b>April 2025</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama4</div>
 - <div style="display: flex;"><b>April 2026</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Muse Spark*</div>
@@ -1170,7 +1171,7 @@ Industry sized open-weights models with strong down-stream performance
 ```python
 import transformers
 
-transformers.AutoModel.from_pretrained(
+transformers.AutoModelForCausalLM.from_pretrained(
   "meta-llama/Meta-Llama-3-8B-Instruct",
   token=...
 )
@@ -1461,8 +1462,8 @@ Three main approaches to evaluation
 - External Benchmarks
 - **Red-teaming**
   - Domain experts try to break the model
-  - From 1.8 succesful prompts per annotator per hour to 0.45
-  - 90% of red-teaming prompts refusal
+  - From 1.8 successful prompts per annotator per hour to 0.45
+  - 90% of red-teaming prompts refused
 
 </v-clicks>
 
@@ -1510,7 +1511,7 @@ What about closed-source models?
 :: right ::
 
 - Olmo3: [Nathan Lambert (2025). Building a thinking Olmo](https://docs.google.com/presentation/d/1iU24XWXnOClNSWpV5B6-MUS8bWyglhBiW2aVawRgXVg/edit)
-- SmolLM3: [Lewis Turnstall (2026). The Secrets to Training World Class LLMs ](https://indico.cern.ch/event/1696055/attachments/3329802/5964488/cern-talk.pdf)
+- SmolLM3: [Lewis Tunstall (2026). The Secrets to Training World Class LLMs ](https://indico.cern.ch/event/1696055/attachments/3329802/5964488/cern-talk.pdf)
 - Nemotron: [NVIDIA (2025). Llama-Nemotron: Efficient Reasoning Models](https://arxiv.org/pdf/2505.00949)
 
 
@@ -1577,7 +1578,7 @@ The $\mathtt{rm}$ is very complex, but likely a suboptimal model for human prefe
 <div class="ns-c-tight">
 
 Are 'LLM behaviours' due to reward hacking:
-1. Vebosity
+1. Verbosity
 2. Sycophancy
 3. Not this, but that.
 4. Listicles
@@ -1613,13 +1614,13 @@ Very simple baselines correlate with human preference *almost* as well as traine
 
 <v-click at="1">
 
-Using $\mathtt{BLUE}(y,y_{\text{human}}),\quad y\sim p(y|x;\theta)$ is almost as good as 8B reward model<sup>[1]</sup>
+Using $\mathtt{BLEU}(y,y_{\text{human}}),\quad y\sim p(y|x;\theta)$ is almost as good as 8B reward model<sup>[1]</sup>
 
 </v-click>
 
 <v-click at="2">
 
-Using $\mathtt{len}(y),\quad y\sim p(y|x;\theta)$ as $\mathtt{rm}$ results in a policy model as good as a full $\mathtt{rm}$<sup>[2]</sup>
+Using $\mathtt{len}(y),\quad y\sim p(y|x;\theta)$ as $\mathtt{rm}$ results in a policy model almost as good as a full $\mathtt{rm}$<sup>[2]</sup>
 
 </v-click>
 
@@ -1664,7 +1665,7 @@ color: white
 
 :: title ::
 
-# How do we handle heterogenuous preference distributions?
+# How do we handle heterogeneous preference distributions?
 #### <span class="bg-violet-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Open Questions</span>
 
 :: left ::
