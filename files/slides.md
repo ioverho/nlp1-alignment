@@ -68,11 +68,9 @@ layout: two-cols-title
 
 - 2022 - ???: PhD at ILLC
 
-  - Katia Shutova & Pushkar Mishra as supervisors
+  - Katia Shutova, Pushkar Mishra, Wilker Aziz as supervisors
 
-  - Misinformation detection and generalisation
-
-  - Generalisation in alignment
+  - Generalization in context sensitive tasks
 
 </div>
 
@@ -139,7 +137,7 @@ align: l-lt-lt
 
 :: title ::
 
-# The Transformer
+# The recipe has not changed
 #### <span class="bg-slate-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">LLMs</span>
 
 :: left ::
@@ -150,9 +148,11 @@ align: l-lt-lt
 - Objective is still the same
   $$\underset{\theta}{\argmax}~~\log p(x_{t}|x_{<t};\theta)$$
 
-- But...
+- But now with:
   - Lots of parameters
   - Training data is internet-scale
+
+- We observe 'emergent behaviors' 
 
 :: right ::
 
@@ -169,12 +169,12 @@ align: l-lt-lt
 
 :: title ::
 
-# A good LM is...
+# Is an LLM enough?
 #### <span class="bg-slate-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">LLMs</span>
 
 :: left ::
 
-... a probability distribution whose samples resemble observed text.
+A good LM is a probability distribution whose samples resemble observed text: $p(x_{t}|x_{<t})$
 
 <v-click at="1">
 
@@ -217,12 +217,12 @@ align: l-lt-lt
 
 :: title ::
 
-# A good LM is...
+# Is an LLM enough?
 #### <span class="bg-slate-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">LLMs</span>
 
 :: left ::
 
-... a probability distribution whose samples resemble observed text.
+A good LM is a probability distribution whose samples resemble observed text: $p(x_{t}|x_{<t})$
 
 LLMs *are* good LMs
 
@@ -384,6 +384,55 @@ layout: fact
 More data & more parameters will not turn an LLM into a good dialogue system
 
 </div>
+
+---
+hideInToc: true
+layout: two-cols-title
+columns: is-6
+align: l-lt-lt
+---
+
+:: title ::
+
+# Going from LM to Chat
+#### <span class="bg-rose-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Alignment</span>
+
+:: left ::
+
+
+1. **Pre-training**: self-supervised language modelling on massive internet corpora
+
+2. **Training**: supervised adaptation to a specific task (no longer always needed)
+
+<v-click at="1">
+
+3. **Post-training**: reinforce specific behaviors and skills
+   - Techniques: reinforcement learning from human/AI/verifiable feedback
+
+</v-click>
+
+:: right ::
+
+<v-click at="2">
+
+<table style="border: none;">
+  <tr style="border: none;">
+    <td style="border: none; vertical-align: top; width: 33%;">
+      <img src="https://kitchenfunwithmy3sons.com/wp-content/uploads/2020/02/cherry-cake-1.jpg" style="overflow: hidden; border-radius: 20%; width: 100%;">
+    </td>
+    <td style="border: none; vertical-align: middle;text-align: left;text-justify: left;">
+      <i>"If we think of our brain as a cake, then the cake base is unsupervised learning. Supervised learning forms the icing on the cake, and reinforcement learning is the cherry on top."</i>
+      <br><br>
+    </td>
+  </tr>
+  <tr style="border: none;">
+    <td colspan="2" style="border: none; text-align: right;">
+    - Yann Le Cun (2016). NeurIPS Conference 2016
+  </td>
+  </tr>
+</table>
+
+</v-click>
 
 ---
 hideInToc: false
@@ -564,7 +613,7 @@ Dataset is now consists of prompts and an **ordering** over responses:
 <v-click at="1">
 
 We want to train a reward model, $\mathtt{rm}:\mathcal{Y}\rightarrow \mathbb{R}$, that can reproduce human preference ordering:
-  $$\mathtt{rm}(y^{+}|x;\phi)>\mathtt{rm}(y^{-}|x;\phi) \implies y^{+}\succ y^{-}$$
+  $$\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)>\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi) \implies \textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}$$
 
 </v-click>
 
@@ -573,8 +622,8 @@ We want to train a reward model, $\mathtt{rm}:\mathcal{Y}\rightarrow \mathbb{R}$
 Use [Bradley-Terry](en.wikipedia.org/wiki/Bradley–Terry_model) model to convert rewards into probabilities:
 $$
 \begin{align*}
-p(y^{+}\succ y^{-}|x;\phi)&=\sigma(\mathtt{rm}(y^{+}|x;\phi)-\mathtt{rm}(y^{-}|x;\phi)) \\
-&= \frac{1}{1+\exp\{\mathtt{rm}(y^{-}|x;\phi)-\mathtt{rm}(y^{+}|x;\phi)\}}
+p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|x;\phi)&=\sigma(\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)-\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi)) \\
+&= \frac{1}{1+\exp\{\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi)-\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)\}}
 \end{align*}
 $$
 
@@ -583,7 +632,7 @@ $$
 <v-click at="3">
 
 Train to maximize Bradley-Terry reward probability:
-  $$\underset{\phi}{\argmax}~~\log \sigma(\mathtt{rm}(y^{+}|x;\phi)-\mathtt{rm}(y^{-}|x;\phi))$$
+  $$\underset{\phi}{\argmax}~~\log \sigma(\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)-\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi))$$
 
 </v-click>
 
@@ -603,10 +652,10 @@ layout: two-cols-title
 <div class="ns-c-tight">
 
 Train to maximize Bradley-Terry reward probability:
-  $$\underset{\phi}{\argmax}~~\log \sigma(\mathtt{rm}(y^{+}|x;\phi)-\mathtt{rm}(y^{-}|x;\phi))$$
+  $$\underset{\phi}{\argmax}~~\log \sigma(\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)-\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi))$$
 
 Essentially, maximize margin between pairwise responses:
-$$\mathtt{rm}(y^{+}|x;\phi)-\mathtt{rm}(y^{-}|x;\phi)$$
+$$\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)-\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi)$$
 
 <v-click at="1">
 
@@ -871,8 +920,8 @@ For the **optimal policy** model, the natural reward model is:
 
 $${1|2}
 \begin{align*}
-\purple{\pi^{*}(y|x)}&=\green{\frac{1}{Z(x)}}\blue{p(y|x;\theta^{\text{ref}})}\exp\left\{\frac{1}{\beta}\orange{\mathtt{rm}(y|x;\phi)}\right\} \\
-\orange{\mathtt{rm}(y|x;\phi)}&=\beta\log\frac{\purple{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\beta\log\green{Z(x)}
+\textcolor{Blue}{\pi^{*}(y|x)}&=\textcolor{DeepPink}{\frac{1}{Z(x)}}\textcolor{DarkOrange}{p(y|x;\theta^{\text{ref}})}\exp\left\{\frac{1}{\beta}\textcolor{DarkMagenta}{\mathtt{rm}(y|x;\phi)}\right\} \\
+\textcolor{DarkMagenta}{\mathtt{rm}(y|x;\phi)}&=\beta\log\frac{\textcolor{Blue}{\pi^{*}(y|x)}}{\textcolor{DarkOrange}{p(y|x;\theta^{\text{ref}})}}+\beta\log\textcolor{DeepPink}{Z(x)}
 \end{align*}
 $$
 
@@ -888,14 +937,14 @@ layout: default
 For the **optimal policy** model, the natural reward model is:
 
 
-$$\orange{\mathtt{rm}(y|x;\phi)}=\beta\log\frac{\purple{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\beta\log\green{Z(x)}$$
+$$\textcolor{DarkMagenta}{\mathtt{rm}(y|x;\phi)}=\beta\log\frac{\textcolor{Blue}{\pi^{*}(y|x)}}{\textcolor{DarkOrange}{p(y|x;\theta^{\text{ref}})}}+\beta\log\textcolor{DeepPink}{Z(x)}$$
 
 <v-click at="1">
 
 We use Bradley-Terry model to connect rewards to ranks:
 
 $$
-p(\green{y^{+}}\succ \red{y^{-}})=\sigma(\orange{\mathtt{rm}(\green{y^{+}}|x;\phi)}-\orange{\mathtt{rm}(\red{y^{-}}|x;\phi)})
+p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}})=\sigma(\textcolor{DarkMagenta}{\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)}-\textcolor{DarkMagenta}{\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi)})
 $$
 
 </v-click>
@@ -904,7 +953,7 @@ $$
 
 Plugging in the natural reward model:
 $$
-p(\green{y^{+}}\succ \red{y^{-}})=\sigma\left(\beta\log\frac{\purple{\pi^{*}(\green{y^{+}}|x)}}{\blue{p(\green{y^{+}}|x;\theta^{\text{ref}})}}-\beta\log\frac{\purple{\pi^{*}(\red{y^{-}}|x)}}{\blue{p(\red{y^{-}}|x;\theta^{\text{ref}})}}\right)
+p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}})=\sigma\left(\beta\log\frac{\textcolor{Blue}{\pi^{*}(\textcolor{Green}{y^{+}}|x)}}{\textcolor{DarkOrange}{p(\textcolor{Green}{y^{+}}|x;\theta^{\text{ref}})}}-\beta\log\frac{\textcolor{Blue}{\pi^{*}(\textcolor{Red}{y^{-}}|x)}}{\textcolor{DarkOrange}{p(\textcolor{Red}{y^{-}}|x;\theta^{\text{ref}})}}\right)
 $$
 
 </v-click>
@@ -918,15 +967,15 @@ layout: default
 
 <br>
 
-Since we don't have $\purple{\pi^{*}(y|x)}$, use $\purple{\pi(y|x;\theta)}$ as proxy:
+Since we don't have $\textcolor{Blue}{\pi^{*}(y|x)}$, use $\textcolor{Blue}{\pi(y|x;\theta)}$ as proxy:
 
-$$p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta})=\sigma\left(\beta\log\frac{\purple{\pi(\green{y^{+}}|x;\theta)}}{p(\green{y^{+}}|x;\theta^{\text{ref}})}-\beta\log\frac{\purple{\pi(\red{y^{-}}|x;\theta)}}{p(\red{y^{-}}|x;\theta^{\text{ref}})}\right)$$
+$$p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta})=\sigma\left(\beta\log\frac{\textcolor{Blue}{\pi(\textcolor{Green}{y^{+}}|x;\theta)}}{\textcolor{DarkOrange}{p(\textcolor{Green}{y^{+}}|x;\theta^{\text{ref}})}}-\beta\log\frac{\textcolor{Blue}{\pi(\textcolor{Red}{y^{-}}|x;\theta)}}{\textcolor{DarkOrange}{p(\textcolor{Red}{y^{-}}|x;\theta^{\text{ref}})}}\right)$$
 
 <v-click at="1">
 
 This is a differentiable objective!
 
-$$\nabla_{\purple{\theta}} \log p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta}) =\beta \underbrace{p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\purple{\theta}}\log \purple{\pi(\green{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\purple{\theta}}\log \purple{\pi(\red{y^{-}}|x;\theta)}}_{(3)}]$$
+$$\nabla_{\textcolor{Blue}{\theta}} \log p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta}) =\beta \underbrace{p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Green}{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Red}{y^{-}}|x;\theta)}}_{(3)}]$$
 
 </v-click>
 
@@ -935,7 +984,7 @@ $$\nabla_{\purple{\theta}} \log p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta}
 <div class="ns-c-tight">
 
 Achieves three things:
-1. Weights examples by certainty of reward model that $\green{y^{+}}\succ \red{y^{-}}$
+1. Weights examples by certainty of reward model that $\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}$
 2. Increase likelihood of chosen samples
 3. Decrease likelihood of rejected samples
 
@@ -952,16 +1001,16 @@ layout: two-cols-title
 # DPO is essentially just fine-tuning
 #### <span class="bg-teal-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">DPO</span>
 
-$$p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta})=\sigma\left(\beta\log\frac{\purple{\pi(\green{y^{+}}|x;\theta)}}{p(\green{y^{+}}|x;\theta^{\text{ref}})}-\beta\log\frac{\purple{\pi(\red{y^{-}}|x;\theta)}}{p(\red{y^{-}}|x;\theta^{\text{ref}})}\right)$$
+$$p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta})=\sigma\left(\beta\log\frac{\textcolor{Blue}{\pi(\textcolor{Green}{y^{+}}|x;\theta)}}{\textcolor{DarkOrange}{p(\textcolor{Green}{y^{+}}|x;\theta^{\text{ref}})}}-\beta\log\frac{\textcolor{Blue}{\pi(\textcolor{Red}{y^{-}}|x;\theta)}}{\textcolor{DarkOrange}{p(\textcolor{Red}{y^{-}}|x;\theta^{\text{ref}})}}\right)$$
 
-$$\nabla_{\purple{\theta}} \log p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta}) =\beta \underbrace{p(\green{y^{+}}\succ \red{y^{-}}|\purple{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\purple{\theta}}\log \purple{\pi(\green{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\purple{\theta}}\log \purple{\pi(\red{y^{-}}|x;\theta)}}_{(3)}]$$
+$$\nabla_{\textcolor{Blue}{\theta}} \log p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta}) =\beta \underbrace{p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}|\textcolor{Blue}{\theta})}_{(1)}\cdot[\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Green}{y^{+}}|x;\theta)}}_{(2)}-\underbrace{\nabla_{\textcolor{Blue}{\theta}}\log \textcolor{Blue}{\pi(\textcolor{Red}{y^{-}}|x;\theta)}}_{(3)}]$$
 
 :: left ::
 
 <div class="ns-c-tight">
 
 Achieves three things*:
-1. Weights examples by certainty of reward model that $\green{y^{+}}\succ \red{y^{-}}$
+1. Weights examples by certainty of reward model that $\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}}$
 2. Increase likelihood of chosen samples
 3. Decrease likelihood of rejected samples
 
@@ -1098,6 +1147,15 @@ Industry sized open-weights models with strong down-stream performance
 - <div style="display: flex;"><b>December 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama3.2</div>
 - <div style="display: flex;"><b>December 2024</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama3.3</div>
 - <div style="display: flex;"><b>April 2025</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Llama4</div>
+- <div style="display: flex;"><b>April 2026</b><hr style="flex-grow: 1; margin-left: 0px; border: 0;">Muse Spark*</div>
+
+<br>
+
+<small>
+
+\* Now 'Meta Superintelligence Labs'
+
+</small>
 
 </div>
 
@@ -1160,6 +1218,22 @@ color: white
 
 Train models on 2T tokens (~400 GPU years) in about 3 months
 
+<v-click at="1">
+
+Training data was scrubbed of Personal or Identifiable Information (PII) and any copyrighted materials
+
+<div class="ns-c-tight">
+
+Llama2 team did **not**:
+- filter out toxic examples (~0.2% of data)
+- actively balance training data
+
+This avoids **demographic erasure** and teaches models about text classes
+
+</div>
+
+</v-click>
+
 :: right ::
 
 <img src="./figures/llama2_loss_curves.png" style="width:80%;display: block;margin-left: auto;margin-right: auto;">
@@ -1211,14 +1285,14 @@ Use three-pronged approach to align pre-trained LM (~3 months)
 Use human annotators to produce prompts and helpful/safe responses
 
 </div>
-<div class="grid-item grid-col-span-1 pl-1 pr-1">
+<div class="grid-item grid-col-span-1 pl-1 pr-1" style="padding-left:10pt;">
 
 **2. Safety RLHF**
 
 Use human annotators to produce prompts and have policy model generate multiple responses under different hyperparameters
 
 </div>
-<div class="grid-item grid-col-span-1 pl-2">
+<div class="grid-item grid-col-span-1 pl-2" style="padding-left:10pt;">
 
 **3. Safety Context Distillation**
 
@@ -1227,7 +1301,7 @@ Collect failure cases, augment with safety inducing prompt, produce safe respons
 </div>
 <div class="grid-item grid-col-span-1 pl-1 pr-1">
 
-Standard autoregressive training
+Standard autoregressive <br> training
 
 </div>
 <div class="grid-item grid-col-span-1 pl-1 pr-1">
@@ -1237,10 +1311,32 @@ PPO and Rejection Sampling with preference data
 </div>
 <div class="grid-item grid-col-span-1 pl-1 pr-1">
 
-Standard autoregressive training
+Standard autoregressive <br> training
 
 </div>
 </div>
+
+---
+layout: two-cols-title
+color: white
+---
+
+:: title ::
+
+# RLHF: PPO
+
+#### <span class="bg-blue-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Safety in Llama2</span>
+
+:: left ::
+
+Run PPO as normal
+
+Use piecewise reward model:
+$$\begin{cases}\mathtt{rm}_{\text{safety}}(y|x;\phi) & \begin{matrix}\mathtt{is\_safety}(x) \\ ||~\mathtt{rm}_{\text{safety}}(y|x;\phi)\leq 0.15 \end{matrix}\\ \mathtt{rm}_{\text{helpful}}(y|x;\phi) & \text{otherwise}\end{cases}$$
+
+:: right ::
+
+<img src="./figures/ppo_overview.png" style="width:100%;display: block;margin-left: auto;margin-right: auto;">
 
 ---
 layout: two-cols-title
@@ -1315,6 +1411,40 @@ color: white
 
 :: title ::
 
+# Safety Context Distillation
+
+#### <span class="bg-blue-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Safety in Llama2</span>
+
+:: left ::
+
+<div class="ns-c-tight">
+
+Find prompts that still result in low safety RM scores
+- Add safety inducing prefixes to prompts
+- Record responses that result in higher safety scores
+- Finetune without safety prefix
+
+Only uses largest model in producing responses
+
+</div>
+
+:: right ::
+
+<img src="./figures/llama2_context_distillation.png" style="width:100%;display: block;margin-left: auto;margin-right: auto;">
+
+<div class="ns-c-cite">
+
+Llama2 Team (2023). Llama 2: Open Foundation and Fine-Tuned Chat Models. arXiv:2307.09288
+
+</div>
+
+---
+layout: two-cols-title
+color: white
+---
+
+:: title ::
+
 # Evaluation
 
 #### <span class="bg-blue-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Safety in Llama2</span>
@@ -1351,6 +1481,38 @@ Llama2 Team (2023). Llama 2: Open Foundation and Fine-Tuned Chat Models. arXiv:2
 </div>
 
 </v-click>
+
+---
+layout: two-cols-title
+color: white
+---
+
+:: title ::
+
+# Beyond Llama2
+
+#### <span class="bg-blue-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Safety in Llama2</span>
+
+:: left ::
+
+Most **open** post-training recipes follow a similar pattern, but with different priorities
+
+- Now: more focus on **verifiable** tasks, reasoning, and tool calling
+
+<v-click at="1">
+
+What about closed-source models?
+
+¯\\\_(ツ)\_/¯
+
+</v-click>
+
+:: right ::
+
+- Olmo3: [Nathan Lambert (2025). Building a thinking Olmo](https://docs.google.com/presentation/d/1iU24XWXnOClNSWpV5B6-MUS8bWyglhBiW2aVawRgXVg/edit)
+- SmolLM3: [Lewis Turnstall (2026). The Secrets to Training World Class LLMs ](https://indico.cern.ch/event/1696055/attachments/3329802/5964488/cern-talk.pdf)
+- Nemotron: [NVIDIA (2025). Llama-Nemotron: Efficient Reasoning Models](https://arxiv.org/pdf/2505.00949)
+
 
 ---
 hideInToc: false
@@ -1417,10 +1579,11 @@ The $\mathtt{rm}$ is very complex, but likely a suboptimal model for human prefe
 Are 'LLM behaviours' due to reward hacking:
 1. Vebosity
 2. Sycophancy
-3. Listicles
-4. Vagueness
-5. Em-dashes
-6. ...
+3. Not this, but that.
+4. Listicles
+5. Vagueness
+6. Em-dashes
+7. ...
 
 </div>
 
@@ -1520,8 +1683,48 @@ With one $\mathtt{rm}$ we push LLMs to globally dominant culture ([WEIRD](https:
 
 <div class="ns-c-cite">
 
-Elisa et al. (2025). The AI Gap: How Socioeconomic Status Affects Language Technology Interactions. Association for Computational Linguistics.
+Bassignana et al. (2025). The AI Gap: How Socioeconomic Status Affects Language Technology Interactions. Association for Computational Linguistics.
 
+
+</div>
+
+---
+layout: two-cols-title
+color: white
+---
+
+:: title ::
+
+# What is the right mixture in pre-/post-training recipe?
+#### <span class="bg-violet-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Open Questions</span>
+
+:: left ::
+
+Frontier labs sacrifice more and more compute to post-training rather than pre-training
+
+<div class="ns-c-tight">
+
+- More monitoring
+- Longer context
+- Much longer tasks
+
+</div>
+
+<div class="ns-c-cite">
+
+Nathan Lambert (2026). [Pushing Frontiers in Open Language Model Post-Training](https://natolambert.com/slides/2026/cornell-post-training/talk)
+
+</div>
+
+Are there scaling laws for post-training?
+
+:: right ::
+
+<img src="./figures/compute_budgets.png" style="width:100%;display: block;margin-left: auto;margin-right: auto;">
+
+<div class="ns-c-cite">
+
+OfficeChai Team (2026). https://officechai.com/ai/while-share-of-inference-has-held-steady-over-the-last-2-years-pre-training-compute-has-moved-to-post-training-semi-analysis/
 
 </div>
 
@@ -1558,10 +1761,10 @@ For the **optimal policy** model, the natural reward model is:
 
 $$
 \begin{align*}
-\purple{\pi^{*}(y|x)}&=\green{\frac{1}{Z(x)}}\blue{p(y|x;\theta^{\text{ref}})}\exp\left\{\orange{\frac{1}{\beta}}\orange{\mathtt{rm}(y|x;\phi)}\right\} \\
-\exp\left\{-\orange{\frac{1}{\beta}}\orange{\mathtt{rm}(y|x;\phi)}\right\}&=\green{\frac{1}{Z(x)}}\frac{\blue{p(y|x;\theta^{\text{ref}})}}{\purple{\pi^{*}(y|x)}} \\
--\orange{\frac{1}{\beta}}\orange{\mathtt{rm}(y|x;\phi)}&=-\log\green{Z(x)}+\log\frac{\blue{p(y|x;\theta^{\text{ref}})}}{\purple{\pi^{*}(y|x)}} \\
-\orange{\mathtt{rm}(y|x;\phi)}&=\beta\log\frac{\purple{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\beta\log\green{Z(x)}
+\textcolor{Blue}{\pi^{*}(y|x)}&=\textcolor{Green}{\frac{1}{Z(x)}}\textcolor{DarkOrange}{p(y|x;\theta^{\text{ref}})}\exp\left\{\textcolor{DarkMagenta}{\frac{1}{\beta}}\textcolor{DarkMagenta}{\mathtt{rm}(y|x;\phi)}\right\} \\
+\exp\left\{-\textcolor{DarkMagenta}{\frac{1}{\beta}}\textcolor{DarkMagenta}{\mathtt{rm}(y|x;\phi)}\right\}&=\textcolor{Green}{\frac{1}{Z(x)}}\frac{\textcolor{DarkOrange}{p(y|x;\theta^{\text{ref}})}}{\textcolor{Blue}{\pi^{*}(y|x)}} \\
+-\textcolor{DarkMagenta}{\frac{1}{\beta}}\textcolor{DarkMagenta}{\mathtt{rm}(y|x;\phi)}&=-\log\textcolor{Green}{Z(x)}+\log\frac{\textcolor{DarkOrange}{p(y|x;\theta^{\text{ref}})}}{\textcolor{Blue}{\pi^{*}(y|x)}} \\
+\textcolor{DarkMagenta}{\mathtt{rm}(y|x;\phi)}&=\beta\log\frac{\textcolor{Blue}{\pi^{*}(y|x)}}{\textcolor{DarkOrange}{p(y|x;\theta^{\text{ref}})}}+\beta\log\textcolor{Green}{Z(x)}
 \end{align*}
 $$
 
@@ -1576,64 +1779,21 @@ layout: default
 
 For the **optimal policy** model, the natural reward model is:
 
-$$\orange{\mathtt{rm}(y|x;\phi)}=\beta\log\frac{\purple{\pi^{*}(y|x)}}{\blue{p(y|x;\theta^{\text{ref}})}}+\beta\log\green{Z(x)}$$
+$$\textcolor{DarkMagenta}{\mathtt{rm}(y|x;\phi)}=\beta\log\frac{\textcolor{Blue}{\pi^{*}(y|x)}}{\textcolor{DarkOrange}{p(y|x;\theta^{\text{ref}})}}+\beta\log\textcolor{Green}{Z(x)}$$
 
 We use Bradley-Terry model to connect rewards to ranks:
 
 $$
-p(\green{y^{+}}\succ \red{y^{-}})=\sigma(\orange{\mathtt{rm}(\green{y^{+}}|x;\phi)}-\orange{\mathtt{rm}(\red{y^{-}}|x;\phi)})
+p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}})=\sigma(\textcolor{DarkMagenta}{\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)}-\textcolor{DarkMagenta}{\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi)})
 $$
 
 Plugging in the natural reward model:
 $$
 \begin{align*}
-p(\green{y^{+}}\succ \red{y^{-}})&=\sigma\left(\left(\beta\log\frac{\pi^{*}(\green{y^{+}}|x;\theta^{*})}{p(\green{y^{+}}|x;\theta^{\text{ref}})}+\beta\log Z(x)\right)-\left(\beta\log\frac{\pi^{*}(\red{y^{-}}|x;\theta^{*})}{p(\red{y^{-}}|x;\theta^{\text{ref}})}+\beta\log Z(x)\right)\right) \\
-&=\sigma\left(\beta\log\frac{\pi^{*}(\green{y^{+}}|x;\theta^{*})}{p(\green{y^{+}}|x;\theta^{\text{ref}})}-\beta\log\frac{\pi^{*}(\red{y^{-}}|x;\theta^{*})}{p(\red{y^{-}}|x;\theta^{\text{ref}})}\right)
+p(\textcolor{Green}{y^{+}}\succ \textcolor{Red}{y^{-}})&=\sigma\left(\left(\beta\log\frac{\pi^{*}(\textcolor{Green}{y^{+}}|x;\theta^{*})}{p(\textcolor{Green}{y^{+}}|x;\theta^{\text{ref}})}+\beta\log Z(x)\right)-\left(\beta\log\frac{\pi^{*}(\textcolor{Red}{y^{-}}|x;\theta^{*})}{p(\textcolor{Red}{y^{-}}|x;\theta^{\text{ref}})}+\beta\log Z(x)\right)\right) \\
+&=\sigma\left(\beta\log\frac{\pi^{*}(\textcolor{Green}{y^{+}}|x;\theta^{*})}{p(\textcolor{Green}{y^{+}}|x;\theta^{\text{ref}})}-\beta\log\frac{\pi^{*}(\textcolor{Red}{y^{-}}|x;\theta^{*})}{p(\textcolor{Red}{y^{-}}|x;\theta^{\text{ref}})}\right)
 \end{align*}
 $$
-
----
-layout: two-cols-title
-color: white
----
-
-:: title ::
-
-# Mitigating Safety Concerns in Pre-Training
-
-#### <span class="bg-blue-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Safety in Llama2</span>
-
-:: left ::
-
-Train models on 2T tokens (~400 GPU years) in about 3 months
-
-<v-click at="1">
-
-Training data was scrubbed of Personal or Identifiable Information (PII) and any copyrighted materials
-
-<div class="ns-c-tight">
-
-Llama2 team did **not**:
-- filter out toxic examples (~0.2% of data)
-- actively balance training data
-
-This avoids **demographic erasure** and teaches models about text classes
-
-</div>
-
-</v-click>
-
-:: right ::
-
-<img src="./figures/llama2_loss_curves.png" style="width:80%;display: block;margin-left: auto;margin-right: auto;">
-
-<img src="./figures/llama2_pretraining_cost.png" style="width:80%;display: block;margin-left: auto;margin-right: auto;">
-
-<div class="ns-c-cite">
-
-Llama2 Team (2023). Llama 2: Open Foundation and Fine-Tuned Chat Models. arXiv:2307.09288
-
-</div>
 
 ---
 layout: two-cols-title
@@ -1680,7 +1840,7 @@ color: white
 Use different model checkpoints and generation parameters to generate many responses to same prompt
 
 Annotators are also asked to rate quality margin
-  $$\underset{\phi}{\argmax}~~\log \sigma(\mathtt{rm}(y^{+}|x;\phi)-\mathtt{rm}(y^{-}|x;\phi)-m(y^{+},y^{-}|x))$$
+  $$\underset{\phi}{\argmax}~~\log \sigma(\mathtt{rm}(\textcolor{Green}{y^{+}}|x;\phi)-\mathtt{rm}(\textcolor{Red}{y^{-}}|x;\phi)-m(\textcolor{Green}{y^{+}},\textcolor{Red}{y^{-}}|x))$$
 
 <v-click at="1">
 
@@ -1701,63 +1861,3 @@ layout: full
 <br>
 
 <img src="./figures/llama2_rm_distribution.png" style="width:100%;display: block;margin-left: auto;margin-right: auto;">
-
----
-layout: two-cols-title
-color: white
----
-
-:: title ::
-
-# RLHF: PPO
-
-#### <span class="bg-blue-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Safety in Llama2</span>
-
-:: left ::
-
-Run PPO as normal
-
-Use piewise reward model:
-  $$\begin{cases}
-    \mathtt{rm}_{\text{safety}}(y|x;\phi) & \begin{matrix}\mathtt{is\_safety}(x) \\
-    \wedge~\mathtt{rm}_{\text{safety}}(y|x;\phi)\leq 0.15 \end{matrix}\\
-    \mathtt{rm}_{\text{helpful}}(y|x;\phi) & \text{otherwise}
-  \end{cases}$$
-
-:: right ::
-
-<img src="./figures/ppo_overview.png" style="width:100%;display: block;margin-left: auto;margin-right: auto;">
-
----
-layout: two-cols-title
-color: white
----
-
-:: title ::
-
-# Safety Context Distillation
-
-#### <span class="bg-blue-500 text-white p-0.5 pl-2 pr-2 m-0 rounded">Safety in Llama2</span>
-
-:: left ::
-
-<div class="ns-c-tight">
-
-Find prompts that still result in low safety RM scores
-- Add safety inducing prefixes to prompts
-- Record responses that result in higher safety scores
-- Finetune without safety prefix
-
-Only uses largest model in producing responses
-
-</div>
-
-:: right ::
-
-<img src="./figures/llama2_context_distillation.png" style="width:100%;display: block;margin-left: auto;margin-right: auto;">
-
-<div class="ns-c-cite">
-
-Llama2 Team (2023). Llama 2: Open Foundation and Fine-Tuned Chat Models. arXiv:2307.09288
-
-</div>
